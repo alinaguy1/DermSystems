@@ -1,5 +1,27 @@
 
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/approach",
+      "destination": "/"
+    },
+    {
+      "source": "/services",
+      "destination": "/"
+    },
+    {
+      "source": "/resources",
+      "destination": "/"
+    },
+    {
+      "source": "/stories",
+      "destination": "/"
+    },
+    {
+      "source": "/booking",
+      "destination": "/"
+    }
+  ]
 }
