@@ -261,11 +261,24 @@ function renderRows(type, container, rows) {
 
   container.innerHTML = selected.map((r, i) => {
     if (type === 'testimonial') {
+      const person = r.metadata?.author || r.title || 'DermSystems client';
+      const initials = person.trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('') || 'DS';
+      const avatarColours = ['#d9a58f', '#8fa99b', '#b6a0c8', '#d0ad68', '#8fa9bd', '#c58f9d', '#9baf78', '#b58f75'];
+      const avatarColour = avatarColours[Math.floor(Math.random() * avatarColours.length)];
+      const avatar = r.image_url
+        ? `<img class="testimonial-avatar-image" src="${attr(r.image_url)}" alt="${attr(person)}">`
+        : `<span class="testimonial-initials" style="--avatar-colour:${avatarColour}" aria-hidden="true">${esc(initials)}</span>`;
       return `
-        <blockquote>
-          <span>“</span>
-          <p>${esc(r.body || r.title || '')}</p>
-          ${r.metadata?.author ? `<cite>${esc(r.metadata.author)}</cite>` : ''}
+        <blockquote class="testimonial-card">
+          <span class="testimonial-quote-mark" aria-hidden="true">“</span>
+          <p class="testimonial-copy">${esc(r.body || '')}</p>
+          <footer class="testimonial-person">
+            ${avatar}
+            <span class="testimonial-person-details">
+              <strong>${esc(person)}</strong>
+              ${r.metadata?.location ? `<small>${esc(r.metadata.location)}</small>` : ''}
+            </span>
+          </footer>
         </blockquote>
       `;
     }
@@ -426,4 +439,113 @@ document.querySelectorAll(
       input.showPicker();
     }
   });
+});
+
+/* =====================================
+   CHANGING HERO HEADLINE
+===================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const phraseElement = document.querySelector('.changing-phrase');
+
+  if (phraseElement) {
+    const phrases = [
+      'fits your life.',
+      'makes sense.',
+      'feels right.',
+      'makes a difference.',
+      'prioritises your skin.',
+      'understands your skin.',
+      'fits your routine.'
+    ];
+
+    let currentPhrase = 0;
+
+    setInterval(() => {
+      phraseElement.classList.add('is-changing');
+
+      setTimeout(() => {
+        currentPhrase = (currentPhrase + 1) % phrases.length;
+
+        phraseElement.textContent = phrases[currentPhrase];
+
+        phraseElement.classList.remove('is-changing');
+      }, 400);
+
+    }, 2800);
+  }
+
+  /* =====================================
+     SCROLL REVEAL ANIMATIONS
+  ===================================== */
+
+  const revealElements = document.querySelectorAll(`
+    .section-kicker,
+    .section-heading,
+    .intro-grid,
+    .founder-image,
+    .founder-copy,
+    .check-heading,
+    .check-panel,
+    .session-band > div,
+    .session-band ol,
+    .audience-grid article,
+    .service-card,
+    .investment-copy,
+    .price-card,
+    .resource-card,
+    .stories-heading,
+    .testimonial-card,
+    .booking-copy,
+    .booking-form,
+    .closing h2,
+    .closing .button
+  `);
+
+  revealElements.forEach((element, index) => {
+    element.setAttribute('data-reveal', '');
+
+    if (
+      element.matches('.founder-image, .hero-visual, .resource-image')
+    ) {
+      element.setAttribute('data-reveal', 'image');
+    }
+
+    if (element.matches('.founder-copy, .booking-copy')) {
+      element.setAttribute('data-reveal', 'right');
+    }
+
+    if (element.matches('.check-heading, .investment-copy')) {
+      element.setAttribute('data-reveal', 'left');
+    }
+
+    /* Slight stagger for cards */
+    if (
+      element.matches(
+        '.audience-grid article, .service-card, .resource-card, .testimonial-card'
+      )
+    ) {
+      const siblings = [...element.parentElement.children];
+      const position = siblings.indexOf(element);
+
+      element.style.setProperty(
+        '--reveal-delay',
+        `${(position % 3) * 120}ms`
+      );
+    }
+  });
+
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  revealElements.forEach(element => observer.observe(element));
 });
